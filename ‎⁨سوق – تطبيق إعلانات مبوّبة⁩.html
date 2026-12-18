@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سوق – إعلانات مبوّبة</title>
+<meta name="claude:search" content="تطبيق إعلانات مبوّبة عربي شبيه بحراج. يتصفح المستخدم إعلانات السيارات والعقارات والجوالات والأثاث، يبحث ويصفّي حسب القسم والمدينة، ويضيف إعلانه الخاص ويتواصل مع البائع. تصميم أخضر بسيط للجوال.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#1b2a24;--mut:#6b7c74;--pri:#0f7a54;--pri2:#e3f4ec;--bd:#dfe6e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--card:#1a2420;--tx:#e8f0ec;--mut:#93a69d;--pri:#2fbf8a;--pri2:#1d3a2e;--bd:#2a3832}}
+:root[data-theme="dark"]{--bg:#101614;--card:#1a2420;--tx:#e8f0ec;--mut:#93a69d;--pri:#2fbf8a;--pri2:#1d3a2e;--bd:#2a3832}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;max-width:640px;margin-inline:auto;padding-bottom:90px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--card);padding:12px 14px;border-bottom:1px solid var(--bd);z-index:5}
+h1{margin:0 0 10px;font-size:20px;color:var(--pri)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:10px}
+header input{margin:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px}
+.chip{flex:none;padding:7px 14px;border-radius:20px;background:var(--card);border:1px solid var(--bd);color:var(--tx);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.list{padding:0 14px}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer}
+.ic{flex:none;width:64px;height:64px;border-radius:12px;background:var(--pri2);display:grid;place-items:center;font-size:32px}
+.item b{display:block;font-size:16px;margin-bottom:4px}
+.meta{color:var(--mut);font-size:13px}
+.price{color:var(--pri);font-weight:700;margin-top:4px}
+.fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:18px;background:var(--pri);color:#fff;border:0;border-radius:28px;padding:14px 22px;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--pri);color:#fff;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;margin-top:8px}
+.btn.alt{background:var(--pri2);color:var(--pri)}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+.big{font-size:60px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>🟢 سوق</h1>
+  <input id="q" placeholder="ابحث عن سيارة، جوال، شقة..." oninput="render()">
+</header>
+<div class="chips" id="cats"></div>
+<div class="chips" id="cities"></div>
+<div class="list" id="list"></div>
+<button class="fab" onclick="openAdd()">＋ أضف إعلان</button>
+
+<div class="modal" id="m" onclick="if(event.target===this)closeM()"><div class="sheet" id="sheet"></div></div>
+
+<script>
+const CATS=[["الكل","✨"],["سيارات","🚗"],["عقارات","🏠"],["جوالات","📱"],["أثاث","🛋️"],["وظائف","💼"],["خدمات","🛠️"]];
+const CITIES=["كل المدن","الرياض","جدة","الدمام","مكة","المدينة"];
+const SEED=[
+{id:1,t:"تويوتا كامري 2019 نظيفة",c:"سيارات",city:"الرياض",p:62000,d:"ماشي 90 ألف، صيانة وكالة، بدون حوادث.",ph:"966500000001",ts:Date.now()-3600e3},
+{id:2,t:"آيفون 14 برو 256 جيجا",c:"جوالات",city:"جدة",p:3200,d:"حالة ممتازة مع الكرتون والشاحن.",ph:"966500000002",ts:Date.now()-7200e3},
+{id:3,t:"شقة للإيجار 3 غرف",c:"عقارات",city:"الدمام",p:28000,d:"في حي هادئ، قريبة من الخدمات، إيجار سنوي.",ph:"966500000003",ts:Date.now()-86400e3},
+{id:4,t:"كنب مودرن 7 مقاعد",c:"أثاث",city:"الرياض",p:1500,d:"استخدام خفيف، للبيع بداعي السفر.",ph:"966500000004",ts:Date.now()-5*3600e3},
+{id:5,t:"مطلوب سائق خاص",c:"وظائف",city:"مكة",p:4000,d:"راتب شهري مع سكن، دوام صباحي.",ph:"966500000005",ts:Date.now()-2*86400e3},
+{id:6,t:"صيانة مكيفات وتركيب",c:"خدمات",city:"المدينة",p:150,d:"خدمة سريعة طوال الأسبوع.",ph:"966500000006",ts:Date.now()-9*3600e3}
+];
+let ads=[...SEED],cat="الكل",city="كل المدن";
+try{const s=localStorage.getItem("souq_ads");if(s)ads=JSON.parse(s)}catch(e){}
+function save(){try{localStorage.setItem("souq_ads",JSON.stringify(ads))}catch(e){}}
+function ago(t){const m=Math.floor((Date.now()-t)/60000);if(m<60)return"قبل "+Math.max(m,1)+" دقيقة";const h=Math.floor(m/60);if(h<24)return"قبل "+h+" ساعة";return"قبل "+Math.floor(h/24)+" يوم"}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function icon(c){return(CATS.find(x=>x[0]===c)||[0,"📦"])[1]}
+function chips(){
+  document.getElementById("cats").innerHTML=CATS.map(x=>`<button class="chip ${cat===x[0]?"on":""}" onclick="cat='${x[0]}';chips();render()">${x[1]} ${x[0]}</button>`).join("");
+  document.getElementById("cities").innerHTML=CITIES.map(x=>`<button class="chip ${city===x?"on":""}" onclick="city='${x}';chips();render()">${x}</button>`).join("");
+}
+function render(){
+  const q=document.getElementById("q").value.trim();
+  const r=ads.filter(a=>(cat==="الكل"||a.c===cat)&&(city==="كل المدن"||a.city===city)&&(!q||(a.t+a.d).includes(q))).sort((a,b)=>b.ts-a.ts);
+  document.getElementById("list").innerHTML=r.length?r.map(a=>`<div class="item" onclick="show(${a.id})"><div class="ic">${icon(a.c)}</div><div><b>${esc(a.t)}</b><div class="meta">${esc(a.city)} · ${ago(a.ts)}</div><div class="price">${Number(a.p).toLocaleString("ar-SA")} ريال</div></div></div>`).join(""):`<div class="empty">لا توجد إعلانات مطابقة</div>`;
+}
+function openM(h){document.getElementById("sheet").innerHTML=h;document.getElementById("m").classList.add("show")}
+function closeM(){document.getElementById("m").classList.remove("show")}
+function show(id){
+  const a=ads.find(x=>x.id===id);
+  openM(`<div class="big">${icon(a.c)}</div><h2>${esc(a.t)}</h2><div class="meta">${esc(a.c)} · ${esc(a.city)} · ${ago(a.ts)}</div><div class="price" style="font-size:20px">${Number(a.p).toLocaleString("ar-SA")} ريال</div><p>${esc(a.d)}</p>
+  <a class="btn" href="https://wa.me/${esc(a.ph)}" target="_blank" rel="noopener">💬 تواصل واتساب</a>
+  <a class="btn alt" href="tel:+${esc(a.ph)}">📞 اتصال</a>
+  <button class="btn alt" onclick="closeM()">إغلاق</button>`);
+}
+function openAdd(){
+  openM(`<h2>إعلان جديد</h2>
+  <input id="f_t" placeholder="عنوان الإعلان">
+  <select id="f_c">${CATS.slice(1).map(x=>`<option>${x[0]}</option>`).join("")}</select>
+  <select id="f_city">${CITIES.slice(1).map(x=>`<option>${x}</option>`).join("")}</select>
+  <input id="f_p" type="number" inputmode="numeric" placeholder="السعر بالريال">
+  <input id="f_ph" type="tel" inputmode="tel" placeholder="رقم الجوال مثل 9665xxxxxxxx">
+  <textarea id="f_d" rows="3" placeholder="التفاصيل"></textarea>
+  <div id="err" class="meta" style="color:#c0392b"></div>
+  <button class="btn" onclick="add()">نشر الإعلان</button>
+  <button class="btn alt" onclick="closeM()">إلغاء</button>`);
+}
+function add(){
+  const v=id=>document.getElementById(id).value.trim();
+  if(!v("f_t")||!v("f_p")||!v("f_ph")){document.getElementById("err").textContent="العنوان والسعر والرقم مطلوبة";return}
+  ads.unshift({id:Date.now(),t:v("f_t"),c:v("f_c"),city:v("f_city"),p:+v("f_p"),d:v("f_d"),ph:v("f_ph").replace(/\D/g,""),ts:Date.now()});
+  save();closeM();chips();render();
+}
+chips();render();
+</script>
+</body>
+</html>
